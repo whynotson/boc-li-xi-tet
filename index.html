@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bốc Lì Xì Tết</title>
+<meta name="claude:search" content="Mini-game bốc lì xì Tết Việt Nam: người chơi chọn 1 trong 6 bao đỏ vàng để mở popup lời chúc năm mới ngẫu nhiên kèm pháo giấy, rồi bấm Chơi lại để bốc lượt mới. Card trắng trên nền kem ấm, cành hoa đào và hoa mai rung rinh, cánh hoa rơi nhẹ. Tet lucky money, red envelope draw game.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffeedd">
+<style>
+/* ===== Nền tảng ===== */
+:root { color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #ffeedd;
+  color: #4b1a1c;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+h1, h2, p { margin: 0; }
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  font-family: inherit;
+  font-size: 16px;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid #1f6fb2; outline-offset: 2px; }
+
+/* ===== Lớp trang trí: luôn nằm dưới card và không nhận chạm ===== */
+.decor {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+  background: linear-gradient(170deg, #ffe1d6 0%, #fff3df 42%, #ffe9bd 100%);
+}
+.decor * { pointer-events: none; }
+.waves {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 75px;
+  background:
+    radial-gradient(circle 50px at 50% 100%, #ffd3b8 0 24%, #ffe2c4 26% 48%, #ffd3b8 50% 73%, #ffe2c4 75% 97%, rgba(255, 226, 196, 0) 100%) 0 25px / 100px 50px repeat-x,
+    radial-gradient(circle 50px at 50% 100%, #ffd3b8 0 24%, #ffe2c4 26% 48%, #ffd3b8 50% 73%, #ffe2c4 75% 97%, rgba(255, 226, 196, 0) 100%) 50px 0 / 100px 50px repeat-x;
+}
+
+.branch { position: absolute; top: 0; width: 230px; height: 230px; overflow: visible; will-change: transform; }
+.branch-peach { left: 0; transform-origin: top left; animation: sway-peach 5s ease-in-out infinite alternate; }
+.branch-apricot { right: 0; transform-origin: top right; animation: sway-apricot 5.8s ease-in-out infinite alternate; }
+.bloom { animation: breeze 3.2s ease-in-out infinite alternate; }
+.branch g:nth-child(3n) > .bloom { animation-duration: 4.1s; animation-delay: -1.4s; }
+.branch g:nth-child(3n + 1) > .bloom { animation-duration: 3.7s; animation-delay: -2.3s; }
+
+.petal {
+  position: absolute;
+  top: 0;
+  opacity: .75;
+  -webkit-transform: translate3d(0, -40px, 0);
+  transform: translate3d(0, -40px, 0);
+  animation: fall 11s linear infinite;
+}
+.petal svg { display: block; animation: drift 3.6s ease-in-out infinite alternate; }
+.petal:nth-child(even) svg { animation-duration: 4.4s; animation-direction: alternate-reverse; }
+
+@keyframes sway-peach { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+@keyframes sway-apricot { from { transform: rotate(2.5deg); } to { transform: rotate(-3deg); } }
+@keyframes breeze { from { transform: rotate(-7deg) scale(.97); } to { transform: rotate(7deg) scale(1.03); } }
+@keyframes fall { from { transform: translate3d(0, -40px, 0); } to { transform: translate3d(24px, 105vh, 0); } }
+@keyframes drift { from { transform: translate3d(-18px, 0, 0) rotate(-50deg); } to { transform: translate3d(22px, 0, 0) rotate(130deg); } }
+
+/* ===== Card chính ===== */
+.stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 92px 16px 24px;
+  padding: calc(92px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+.card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 18px 18px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 22px 48px -16px rgba(150, 50, 30, .38), 0 2px 6px rgba(150, 50, 30, .1);
+  text-align: center;
+}
+h1 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; color: #c9252c; }
+.subtitle { margin-top: 6px; min-height: 24px; color: #7c4a42; }
+
+.envelope-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 18px 0 16px; }
+.envelope-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 112px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: #fff4e0;
+  opacity: 1;
+  visibility: visible;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s, opacity .25s;
+}
+.envelope { display: block; flex: none; width: 82px; max-width: 100%; height: 107px; overflow: visible; transform-origin: 50% 100%; transition: transform .2s ease-out; }
+.part-open { display: none; }
+
+@media (hover: hover) {
+  .envelope-btn:enabled:hover { background: #ffe6b8; }
+  .envelope-btn:enabled:hover .envelope { transform: translateY(-4px) rotate(-2deg) scale(1.04); }
+}
+.envelope-btn:enabled:active .envelope { transform: scale(.93); }
+
+.envelope-btn.is-shaking { background: #ffe6b8; }
+.envelope-btn.is-shaking .envelope { animation: shake .35s ease-in-out; }
+.envelope-btn.is-opened { background: #ffdf9e; }
+.envelope-btn.is-opened .envelope { transform: scale(.88); }
+.is-opened .part-open { display: inline; }
+.is-opened .part-closed { display: none; }
+.envelope-btn.is-dimmed { opacity: .45; }
+.envelope-btn:disabled { cursor: default; }
+
+/* Nhún nhẹ lần lượt 6 bao mỗi khi bấm "Chơi lại" để thấy rõ là nút có phản hồi */
+.envelope-grid.is-reset .envelope { animation: hop .42s ease-out; }
+.is-reset .envelope-btn:nth-child(2) .envelope { animation-delay: .04s; }
+.is-reset .envelope-btn:nth-child(3) .envelope { animation-delay: .08s; }
+.is-reset .envelope-btn:nth-child(4) .envelope { animation-delay: .12s; }
+.is-reset .envelope-btn:nth-child(5) .envelope { animation-delay: .16s; }
+.is-reset .envelope-btn:nth-child(6) .envelope { animation-delay: .2s; }
+
+@keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) rotate(3deg); } 75% { transform: translateY(2px); } }
+
+.note { padding: 11px 14px; border-radius: 14px; background: #fff6da; color: #6d4a10; font-size: 14px; line-height: 1.45; }
+.note-noscript { margin-top: 10px; background: #ffe3df; color: #8a1a1f; }
+
+.btn { min-height: 50px; padding: 10px 16px; border-radius: 25px; font-weight: 700; transition: transform .12s, background-color .2s; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: #cf2a30; color: #fff; }
+.btn-quiet { background: #fbe9d2; color: #7a2a1f; }
+.card > .btn { display: block; width: 100%; margin-top: 14px; }
+@media (hover: hover) { .btn-primary:hover { background: #b81f27; } .btn-quiet:hover { background: #f6dcbb; } }
+
+/* ===== Popup lời chúc ===== */
+.modal {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  padding: 20px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(92, 20, 18, .62);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s, visibility 0s .2s;
+}
+.modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s; }
+.modal-box {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 26px 20px 20px;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 5px #f6c445, 0 26px 60px rgba(60, 5, 5, .5);
+  text-align: center;
+}
+.modal.is-open .modal-box { animation: pop .32s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes pop { from { transform: translateY(24px) scale(.88); } to { transform: none; } }
+.modal .envelope { width: 104px; height: 127px; margin: 16px auto 16px; }
+.modal h2 { font-size: 16px; font-weight: 600; color: #8a5a3a; }
+.wish { margin: 8px 0 22px; font-size: 21px; line-height: 1.42; font-weight: 700; color: #b81f27; text-wrap: balance; }
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 110; }
+
+/* ===== Kích thước theo màn hình ===== */
+@media (max-width: 480px) {
+  .branch { width: 158px; height: 158px; }
+}
+@media (max-width: 350px) { .envelope-btn .envelope { height: 94px; } }
+@media (max-width: 480px) and (max-height: 700px) {
+  .stage { padding-top: 70px; padding-top: calc(70px + env(safe-area-inset-top)); padding-bottom: 14px; }
+  .card { padding: 18px 16px 16px; }
+  h1 { font-size: 28px; }
+  .envelope-grid { margin: 12px 0; }
+}
+@media (min-width: 768px) {
+  .stage { padding-top: 24px; }
+  .branch { width: 300px; height: 300px; }
+  .petal svg { width: 20px; height: 20px; }
+}
+@media (min-width: 1100px) { .branch { width: 420px; height: 420px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .petal { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Trang trí: cành đào, cành mai, cánh hoa rơi (không nhận chạm) ===== -->
+<div class="decor" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <path id="canh-hoa" d="M0 0C-8-3-10.5-10-7-15-5-17.5-2-17.5 0-15.5 2-17.5 5-17.5 7-15 10.5-10 8-3 0 0z"/>
+      <g id="nam-canh"><use href="#canh-hoa"/><use href="#canh-hoa" transform="rotate(72)"/><use href="#canh-hoa" transform="rotate(144)"/><use href="#canh-hoa" transform="rotate(216)"/><use href="#canh-hoa" transform="rotate(288)"/></g>
+      <g id="hoa-dao">
+        <use href="#nam-canh" fill="#ffb7c5" stroke="#f48fb1" stroke-width=".8"/>
+        <use href="#nam-canh" fill="#f48fb1" transform="scale(.48)"/>
+        <path d="M0 0V-7M0 0 6.5-2.200M0 0 4 5.600M0 0-4 5.600M0 0-6.5-2.2" stroke="#ffd54f" stroke-width="1.1" stroke-linecap="round"/>
+        <circle r="2.4" fill="#ffd54f"/>
+      </g>
+      <g id="hoa-mai">
+        <use href="#nam-canh" fill="#ffe066" stroke="#f59f00" stroke-width=".8"/>
+        <use href="#nam-canh" fill="#f59f00" transform="scale(.44)"/>
+        <path d="M0 0V-7M0 0 6.5-2.200M0 0 4 5.600M0 0-4 5.600M0 0-6.5-2.2" stroke="#b4541a" stroke-width="1.1" stroke-linecap="round"/>
+        <circle r="2.4" fill="#b4541a"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="waves"></div>
+
+  <svg class="branch branch-peach" viewBox="0 0 300 300">
+    <g fill="none" stroke="#7a4a35" stroke-linecap="round">
+      <path d="M-20 6C40 22 74 54 122 50S214 20 284 42" stroke-width="5"/>
+      <path d="M12 16C34 70 22 118 46 160S58 232 44 276" stroke-width="4"/>
+      <path d="M122 50C148 66 162 92 198 104M62 38C92 78 90 108 118 140M46 160C72 172 84 186 100 214" stroke-width="2.6"/>
+    </g>
+    <g fill="#f48fb1"><circle cx="248" cy="20" r="4.5"/><circle cx="178" cy="78" r="4"/><circle cx="76" cy="72" r="4"/><circle cx="66" cy="180" r="4"/><circle cx="58" cy="244" r="4.5"/><circle cx="146" cy="30" r="4"/></g>
+    <g>
+      <g transform="translate(24 24) scale(1.25) rotate(0)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(74 42) scale(1.05) rotate(20)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(120 50) scale(1.35) rotate(40)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(172 38) scale(1) rotate(10)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(222 30) scale(1.2) rotate(55)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(278 42) scale(0.95) rotate(30)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(152 72) scale(0.95) rotate(12)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(198 104) scale(1.15) rotate(34)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(94 90) scale(0.9) rotate(8)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(118 140) scale(1.2) rotate(48)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(32 88) scale(1.05) rotate(25)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(38 142) scale(1.3) rotate(5)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(100 214) scale(1.05) rotate(38)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(56 206) scale(0.95) rotate(60)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+      <g transform="translate(44 274) scale(1.15) rotate(15)"><g class="bloom"><use href="#hoa-dao"/></g></g>
+    </g>
+  </svg>
+
+  <svg class="branch branch-apricot" viewBox="0 0 300 300">
+    <g fill="none" stroke="#7a4a35" stroke-linecap="round">
+      <path d="M320 4C260 22 226 54 178 48S86 24 18 52" stroke-width="5"/>
+      <path d="M288 16C266 70 278 118 256 160S242 232 260 278" stroke-width="4"/>
+      <path d="M178 48C152 66 138 94 104 108M238 40C208 78 210 110 184 146M256 160C230 172 218 188 202 216" stroke-width="2.6"/>
+    </g>
+    <g fill="#8bb84a"><path d="M52 40q-4-14 6-20 6 12-6 20zM132 84q-14 2-18-8 12-4 18 8zM222 72q-14-2-14-14 14 0 14 14zM236 178q-12-6-8-18 12 6 8 18zM252 244q-14 2-18-9 13-3 18 9z"/></g>
+    <g fill="#f5b301"><circle cx="102" cy="28" r="4.5"/><circle cx="154" cy="30" r="4"/><circle cx="130" cy="98" r="4"/><circle cx="246" cy="176" r="4"/><circle cx="240" cy="246" r="4.5"/></g>
+    <g>
+      <g transform="translate(278 22) scale(1.25) rotate(0)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(230 44) scale(1.05) rotate(24)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(182 40) scale(1.3) rotate(44)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(128 48) scale(1) rotate(12)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(78 34) scale(1.2) rotate(50)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(26 50) scale(0.95) rotate(30)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(154 78) scale(0.95) rotate(8)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(108 108) scale(1.15) rotate(30)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(212 96) scale(0.95) rotate(16)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(186 146) scale(1.2) rotate(52)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(272 84) scale(1.05) rotate(28)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(262 140) scale(1.25) rotate(6)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(204 216) scale(1.05) rotate(40)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(250 208) scale(0.95) rotate(62)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+      <g transform="translate(262 276) scale(1.15) rotate(18)"><g class="bloom"><use href="#hoa-mai"/></g></g>
+    </g>
+  </svg>
+
+  <div>
+    <span class="petal" style="left:3%;animation-duration:12s;animation-delay:-1s"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#f8a5bb"/></svg></span>
+    <span class="petal" style="left:13%;animation-duration:9.5s;animation-delay:-6s"><svg viewBox="0 0 20 20" width="13" height="13"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#fbc02d"/></svg></span>
+    <span class="petal" style="left:24%;animation-duration:13.5s;animation-delay:-10s"><svg viewBox="0 0 20 20" width="15" height="15"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#f8a5bb"/></svg></span>
+    <span class="petal" style="left:36%;animation-duration:10.5s;animation-delay:-3s"><svg viewBox="0 0 20 20" width="12" height="12"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#fbc02d"/></svg></span>
+    <span class="petal" style="left:47%;animation-duration:14s;animation-delay:-8s"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#f8a5bb"/></svg></span>
+    <span class="petal" style="left:58%;animation-duration:9s;animation-delay:-5s"><svg viewBox="0 0 20 20" width="13" height="13"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#fbc02d"/></svg></span>
+    <span class="petal" style="left:68%;animation-duration:12.5s;animation-delay:-11s"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#f8a5bb"/></svg></span>
+    <span class="petal" style="left:79%;animation-duration:10s;animation-delay:-2s"><svg viewBox="0 0 20 20" width="12" height="12"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#fbc02d"/></svg></span>
+    <span class="petal" style="left:88%;animation-duration:13s;animation-delay:-7s"><svg viewBox="0 0 20 20" width="15" height="15"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#f8a5bb"/></svg></span>
+    <span class="petal" style="left:95%;animation-duration:8.5s;animation-delay:-4s"><svg viewBox="0 0 20 20" width="13" height="13"><path d="M10 19C3 15 1 8 5 3c2-2 4-1 5 1 1-2 3-3 5-1 4 5 2 12-5 16z" fill="#fbc02d"/></svg></span>
+  </div>
+</div>
+
+<!-- ===== Card chính: 6 bao lì xì có sẵn trong HTML ===== -->
+<main class="stage">
+  <section class="card">
+    <h1>Bốc Lì Xì Tết</h1>
+    <p class="subtitle" id="subtitle" aria-live="polite">Chọn 1 bao lì xì để mở lời chúc</p>
+
+    <div class="envelope-grid" id="envelopeGrid">
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 1">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#7f1118" stroke="#f6c445" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#d62f33"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#e8514c" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#f6c445" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#f6c445" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#a81a22" stroke="#f6c445" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#f6c445"/>
+            <circle cx="36" cy="58" r="11" fill="none" stroke="#b01c24" stroke-width="1.6"/><path d="M32 54h8v8h-8z" fill="#b01c24"/><path d="M36 49v2M36 65v2M27 58h2M43 58h2" stroke="#b01c24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 2">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#a96a06" stroke="#fff1b8" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#f5b92f"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#ffd56b" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#fff1b8" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#fff1b8" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#e09a14" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#d62f33"/>
+            <text x="36" y="62.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffe08a">Lộc</text>
+          </svg>
+        </button>
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 3">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#7f1118" stroke="#f6c445" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#d62f33"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#e8514c" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#f6c445" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#f6c445" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#a81a22" stroke="#f6c445" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#f6c445"/>
+            <text x="36" y="62.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b01c24">Lộc</text>
+          </svg>
+        </button>
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 4">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#a96a06" stroke="#fff1b8" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#f5b92f"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#ffd56b" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#fff1b8" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#fff1b8" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#e09a14" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#d62f33"/>
+            <circle cx="36" cy="58" r="11" fill="none" stroke="#ffe08a" stroke-width="1.6"/><path d="M32 54h8v8h-8z" fill="#ffe08a"/><path d="M36 49v2M36 65v2M27 58h2M43 58h2" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 5">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#7f1118" stroke="#f6c445" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#d62f33"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#e8514c" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#f6c445" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#f6c445" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#a81a22" stroke="#f6c445" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#f6c445"/>
+            <circle cx="36" cy="58" r="11" fill="none" stroke="#b01c24" stroke-width="1.6"/><path d="M32 54h8v8h-8z" fill="#b01c24"/><path d="M36 49v2M36 65v2M27 58h2M43 58h2" stroke="#b01c24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="envelope-btn" aria-label="Bao lì xì số 6">
+          <svg class="envelope" viewBox="0 6 72 88" width="82" height="107" aria-hidden="true" focusable="false">
+            <g class="part-open">
+              <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#a96a06" stroke="#fff1b8" stroke-width="1.5"/>
+              <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+              <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <rect x="4" y="10" width="64" height="80" rx="7" fill="#f5b92f"/>
+            <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#ffd56b" opacity=".55"/>
+            <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#fff1b8" stroke-width="1.4"/>
+            <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#fff1b8" stroke-width="1.1"/>
+            <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#e09a14" stroke="#fff1b8" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="36" cy="58" r="15" fill="#d62f33"/>
+            <text x="36" y="62.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffe08a">Lộc</text>
+          </svg>
+        </button>
+    </div>
+
+    <p class="note">Mỗi lượt chọn, bạn có cơ hội mở 1 bao lì xì bí ẩn và nhận lời chúc năm mới.</p>
+    <noscript><p class="note note-noscript">Trình xem này đang tắt JavaScript nên chưa mở được bao. Hãy mở trang bằng Safari hoặc Chrome để chơi.</p></noscript>
+    <button type="button" class="btn btn-primary" id="replayMain">Chơi lại</button>
+  </section>
+</main>
+
+<!-- ===== Popup lời chúc ===== -->
+<div class="modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishTitle" aria-describedby="wishText" aria-hidden="true">
+  <div class="modal-box">
+    <svg class="envelope is-opened" viewBox="0 6 72 88" width="104" height="127" aria-hidden="true" focusable="false">
+        <g class="part-open">
+          <path d="M5 13C11-5 23-13 36-13S61-5 67 13z" fill="#7f1118" stroke="#f6c445" stroke-width="1.5"/>
+          <rect x="12" y="-5" width="48" height="34" rx="3" fill="#fff8e1" stroke="#ecc86a" stroke-width="1.2"/>
+          <path d="M20 2h32M26 7h20" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+        <rect x="4" y="10" width="64" height="80" rx="7" fill="#d62f33"/>
+        <path d="M11 10h9v80h-9a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#e8514c" opacity=".55"/>
+        <rect x="7.5" y="13.5" width="57" height="73" rx="4.5" fill="none" stroke="#f6c445" stroke-width="1.4"/>
+        <path d="M8 86a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0M12 86a3 3 0 0 1 6 0M26 86a3 3 0 0 1 6 0M40 86a3 3 0 0 1 6 0M54 86a3 3 0 0 1 6 0" fill="none" stroke="#f6c445" stroke-width="1.1"/>
+        <path class="part-closed" d="M4 17a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v6C57 35 46 39 36 39S15 35 4 23z" fill="#a81a22" stroke="#f6c445" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="36" cy="58" r="15" fill="#f6c445"/>
+        <text x="36" y="62.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b01c24">Lộc</text>
+    </svg>
+    <h2 id="wishTitle">Lời chúc đầu năm của bạn</h2>
+    <p class="wish" id="wishText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="replayModal">Chơi lại</button>
+      <button type="button" class="btn btn-quiet" id="closeModal">Đóng</button>
+    </div>
+  </div>
+</div>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  'use strict';
+
+  const WISHES = [
+    'Chúc mừng năm mới an khang thịnh vượng, vạn sự như ý, tỷ sự như mơ!',
+    'Năm mới chúc bạn sức khỏe dồi dào, tinh thần luôn vui vẻ và tràn đầy năng lượng.',
+    'Chúc bạn công việc hanh thông, sự nghiệp thăng tiến, làm đâu thắng đó.',
+    'Tiền vào như nước sông Đà, tiền ra nhỏ giọt như cà phê phin!',
+    'Chúc gia đình năm mới sum vầy, bình an, lúc nào cũng rộn rã tiếng cười.',
+    'Năm mới chúc bạn đi đâu cũng gặp quý nhân, làm gì cũng thuận buồm xuôi gió.',
+    'Chúc bạn bớt âu lo, thêm nụ cười, mỗi ngày trôi qua đều nhẹ nhàng và trọn vẹn.',
+    'Phát tài phát lộc, lộc đến quanh năm, may mắn gõ cửa từng ngày.',
+    'Năm mới chúc bạn luôn vững vàng bản lĩnh, chinh phục mọi mục tiêu đã đặt ra.',
+    'Chúc bạn ăn ngon ngủ kỹ, da đẹp dáng xinh, trẻ trung mãi với thời gian.',
+    'Xuân sang rạng rỡ, chúc bạn tình duyên viên mãn, thương ai người đó thương lại.',
+    'Chúc bạn học hành tấn tới, thi cử đỗ đạt, tri thức ngày càng rộng mở.',
+    'Năm mới chúc bạn giữ trọn đam mê, có thật nhiều chuyến đi đáng nhớ.',
+    'Vạn điều may mắn, nghìn lời bình an, trăm năm hạnh phúc cùng những người thương yêu.',
+    'Chúc bạn một năm rực rỡ như hoa đào hoa mai, nở rộ đúng lúc và gặt hái thật nhiều thành quả!'
+  ];
+  const SUBTITLE_READY = 'Chọn 1 bao lì xì để mở lời chúc';
+  const SUBTITLE_PICKED = 'Bấm “Chơi lại” để bốc lượt mới';
+  const SHAKE_MS = 350;
+
+  function init() {
+    const grid = document.getElementById('envelopeGrid');
+    const buttons = Array.prototype.slice.call(document.querySelectorAll('.envelope-btn'));
+    const subtitle = document.getElementById('subtitle');
+    const modal = document.getElementById('wishModal');
+    const wishText = document.getElementById('wishText');
+    const replayMain = document.getElementById('replayMain');
+    const replayModal = document.getElementById('replayModal');
+    const closeBtn = document.getElementById('closeModal');
+    const confetti = createConfetti(document.getElementById('confetti'));
+
+    let isPicking = false;
+    let hasPicked = false;
+    let lastWishIndex = -1;
+    let pickTimer = 0;
+
+    // Chọn ngẫu nhiên, bỏ qua lời chúc của lượt ngay trước
+    function nextWish() {
+      let index;
+      do {
+        index = Math.floor(Math.random() * WISHES.length);
+      } while (index === lastWishIndex);
+      lastWishIndex = index;
+      return WISHES[index];
+    }
+
+    function pickEnvelope(picked) {
+      if (isPicking || hasPicked) return;
+      isPicking = true;
+      grid.classList.remove('is-reset');
+      buttons.forEach(function (btn) { btn.disabled = true; });
+      picked.classList.add('is-shaking');
+
+      pickTimer = setTimeout(function () {
+        picked.classList.remove('is-shaking');
+        buttons.forEach(function (btn) {
+          btn.classList.add(btn === picked ? 'is-opened' : 'is-dimmed');
+        });
+        isPicking = false;
+        hasPicked = true;
+        subtitle.textContent = SUBTITLE_PICKED;
+        openModal(nextWish());
+      }, SHAKE_MS);
+    }
+
+    function openModal(wish) {
+      wishText.textContent = wish;
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      replayModal.focus();
+      confetti.start();
+    }
+
+    function closeModal() {
+      if (modal.contains(document.activeElement)) replayMain.focus({ preventScroll: true });
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      confetti.stop();
+    }
+
+    // Hàm reset duy nhất, dùng chung cho cả 2 nút "Chơi lại"
+    function resetGame() {
+      clearTimeout(pickTimer);
+      isPicking = false;
+      hasPicked = false;
+      closeModal();
+      buttons.forEach(function (btn) {
+        btn.disabled = false;
+        btn.classList.remove('is-opened', 'is-dimmed', 'is-shaking');
+      });
+      subtitle.textContent = SUBTITLE_READY;
+      grid.classList.remove('is-reset');
+      void grid.offsetWidth; // ép trình duyệt chạy lại hiệu ứng nhún
+      grid.classList.add('is-reset');
+    }
+
+    // Gắn sự kiện đúng một lần, không vẽ lại các nút về sau
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () { pickEnvelope(btn); });
+    });
+    replayMain.addEventListener('click', resetGame);
+    replayModal.addEventListener('click', resetGame);
+    closeBtn.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        closeModal();
+      } else if (e.key === 'Tab') { // giữ tiêu điểm trong popup
+        e.preventDefault();
+        (document.activeElement === replayModal ? closeBtn : replayModal).focus();
+      }
+    });
+    // Safari iOS cần có trình nghe này thì hiệu ứng nhấn :active mới chạy
+    document.addEventListener('touchstart', function () {}, { passive: true });
+  }
+
+  // Pháo giấy vẽ bằng canvas. Nếu máy không hỗ trợ thì bỏ qua, trò chơi vẫn chạy bình thường
+  function createConfetti(canvas) {
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLORS = ['#f6c445', '#ffe08a', '#e8514c', '#ffb7c5', '#ffffff', '#f59f00'];
+    let frame = 0;
+    let bits = [];
+    let width = 0;
+    let height = 0;
+    let last = 0;
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      bits = [];
+      if (ctx) ctx.clearRect(0, 0, width, height);
+    }
+
+    function start() {
+      if (!ctx || calm) return;
+      stop();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      for (let i = 0; i < 90; i++) {
+        const side = i % 2 ? 1 : -1; // bắn từ hai mép màn hình vào giữa
+        bits.push({
+          x: side > 0 ? -10 : width + 10,
+          y: height * rand(.45, .7),
+          vx: side * rand(.15, 1) * Math.min(width, 900),
+          vy: -rand(.4, 1.15) * height,
+          size: rand(6, 11),
+          color: COLORS[i % COLORS.length],
+          angle: rand(0, 6),
+          spin: rand(-5, 5),
+          flip: rand(0, 6)
+        });
+      }
+      last = 0;
+      frame = requestAnimationFrame(draw);
+    }
+
+    function draw(now) {
+      const dt = last ? Math.min((now - last) / 1000, .04) : .016;
+      let alive = false;
+      last = now;
+      ctx.clearRect(0, 0, width, height);
+      bits.forEach(function (b) {
+        b.vy = Math.min(b.vy + height * 1.4 * dt, 230);
+        b.vx *= 1 - 1.4 * dt;
+        b.x += (b.vx + Math.sin(b.flip) * 22) * dt;
+        b.y += b.vy * dt;
+        b.angle += b.spin * dt;
+        b.flip += 5 * dt;
+        if (b.y > height + 20) return;
+        alive = true;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.angle);
+        ctx.scale(1, Math.cos(b.flip));
+        ctx.fillStyle = b.color;
+        ctx.fillRect(-b.size / 2, -b.size / 3, b.size, b.size / 1.5);
+        ctx.restore();
+      });
+      if (alive) frame = requestAnimationFrame(draw);
+    }
+
+    return { start: start, stop: stop };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
